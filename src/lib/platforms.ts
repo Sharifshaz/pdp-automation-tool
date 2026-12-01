@@ -67,16 +67,11 @@ export const PLATFORMS: Record<string, PlatformConfig> = {
   zepto: {
     id: 'zepto',
     name: 'Zepto',
-    width: 1200,
-    height: 1200,
+    width: 1000,
+    height: 1000,
     fit: 'contain',
     rules: {
       background: 'white',
-      exceptions: {
-        fop: 'transparent',
-        bop: 'transparent',  // BOPa
-        side: 'transparent', // BOPb
-      },
     },
   },
   jiomart: {
@@ -95,7 +90,8 @@ export const PLATFORMS: Record<string, PlatformConfig> = {
 export const getFilename = (
   platformId: string,
   assetType: AssetType,
-  index: number
+  index: number,
+  hasHero: boolean
 ): string | null => {
   // Hardcoded SKU Prefix
   const skuPrefix = 'RR_SKU_CODE'; 
@@ -105,11 +101,7 @@ export const getFilename = (
     case 'amazon':
     case 'flipkart':
     case 'bigbasket':
-      // Amazon/Flipkart/BigBasket: 0.png (Hero), 1.png, 2.png...
-      if (assetType === 'hero') return '0.png'; 
-      
-      // Standard numbered assets (1, 2, 3...)
-      name = `${index}`;
+      name = String(index);
       break;
 
     case 'blinkit':
@@ -193,6 +185,9 @@ export const getFilename = (
       name = `${assetType}_${index}`;
   }
 
-  // Ensure extension is .png
-  return name.endsWith('.png') ? name : `${name}.png`;
+  if (hasHero && (platformId === 'blinkit' || platformId === 'swiggy' || platformId === 'zepto')) {
+    name = name.replace(/^\d+/, number => String(Number(number) + 1));
+  }
+
+  return `${name}.${platformId === 'zepto' ? 'jpg' : 'png'}`;
 };
