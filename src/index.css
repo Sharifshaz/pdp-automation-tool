@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .bg-dot-pattern {
+    background-image: radial-gradient(#E7E5E4 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  
+  .dark .bg-dot-pattern {
+    background-image: radial-gradient(#333 1px, transparent 1px);
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
