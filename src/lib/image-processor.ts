@@ -18,14 +18,15 @@ export const loadImage = (file: File): Promise<HTMLImageElement> => {
 /**
  * Helper to convert canvas to Blob
  */
-const getCanvasBlob = (canvas: HTMLCanvasElement): Promise<Blob> => {
+const getCanvasBlob = (canvas: HTMLCanvasElement, mimeType: string): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
         else reject(new Error('Canvas to Blob failed'));
       },
-      'image/png'
+      mimeType,
+      0.98
     );
   });
 };
@@ -112,7 +113,8 @@ export const processImage = async (
   ctx.drawImage(img, x, y, w, h);
 
   // 5. Export and Ensure Minimum Size (100KB)
-  let blob = await getCanvasBlob(canvas);
+  const mimeType = config.id === 'zepto' ? 'image/jpeg' : 'image/png';
+  let blob = await getCanvasBlob(canvas, mimeType);
   const MIN_SIZE = 100 * 1024; // 100 KB in bytes
 
   if (blob.size < MIN_SIZE) {
@@ -122,7 +124,7 @@ export const processImage = async (
 
     while (blob.size < MIN_SIZE && attempts < maxAttempts) {
       applySubtleNoise(canvas, currentIntensity);
-      blob = await getCanvasBlob(canvas);
+      blob = await getCanvasBlob(canvas, mimeType);
       currentIntensity += 3; // Gradually increase noise if still too small
       attempts++;
     }
