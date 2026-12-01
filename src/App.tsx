@@ -55,7 +55,12 @@ const ProcessingState = ({ status }: { status: ProcessingStatus }) => (
   </motion.div>
 );
 
-const SuccessState = ({ onReset, onDownload }: { onReset: () => void, onDownload: () => void }) => (
+const SuccessState = ({ onReset, onDownload, productName, onProductNameChange }: {
+  onReset: () => void;
+  onDownload: () => void;
+  productName: string;
+  onProductNameChange: (value: string) => void;
+}) => (
   <motion.div 
     key="success"
     initial={{ opacity: 0, scale: 0.95 }}
@@ -70,6 +75,15 @@ const SuccessState = ({ onReset, onDownload }: { onReset: () => void, onDownload
     <p className="text-xs text-emerald-600/80 dark:text-emerald-400 mb-4">All images verified &gt; 100KB.</p>
     
     <div className="space-y-2">
+      <label className="block text-left text-xs font-medium">
+        Product name (optional)
+        <input
+          type="text"
+          value={productName}
+          onChange={event => onProductNameChange(event.target.value)}
+          className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900"
+        />
+      </label>
       <Button 
         onClick={onDownload} 
         className="w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-200/50 dark:shadow-emerald-900/20 border-none"
@@ -138,6 +152,7 @@ function App() {
   
   const [isDark, setIsDark] = useState(false);
   const [generatedZip, setGeneratedZip] = useState<Blob | null>(null);
+  const [productName, setProductName] = useState('');
   const [status, setStatus] = useState<ProcessingStatus>({
     isProcessing: false,
     progress: 0,
@@ -222,7 +237,7 @@ function App() {
           // Yield to UI thread
           await new Promise(resolve => requestAnimationFrame(resolve));
 
-          const filename = getFilename(platform.id, type, amazonCounter);
+          const filename = getFilename(platform.id, type, amazonCounter, Boolean(assets.hero));
           
           if (!filename) {
             completedTasks++; 
@@ -234,7 +249,7 @@ function App() {
           
           folder.file(filename, blob);
           
-          if ((platform.id === 'amazon' || platform.id === 'flipkart' || platform.id === 'bigbasket') && type !== 'hero') {
+          if (platform.id === 'amazon' || platform.id === 'flipkart' || platform.id === 'bigbasket') {
             amazonCounter++;
           }
           
@@ -256,7 +271,8 @@ function App() {
 
   const handleDownload = () => {
     if (generatedZip) {
-      saveAs(generatedZip, `PDP_Assets_Generated.zip`);
+      const zipName = productName.trim().replace(/\.zip$/i, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[.\s]+$/, '');
+      saveAs(generatedZip, `${zipName || 'PDP_Assets_Generated'}.zip`);
     }
   };
 
@@ -383,7 +399,12 @@ function App() {
               {status.isProcessing ? (
                 <ProcessingState status={status} />
               ) : status.completed ? (
-                <SuccessState onReset={resetGenerator} onDownload={handleDownload} />
+                <SuccessState
+                  onReset={resetGenerator}
+                  onDownload={handleDownload}
+                  productName={productName}
+                  onProductNameChange={setProductName}
+                />
               ) : (
                 <div className="space-y-3">
                   <ProgressIndicator missingCount={missingCount} isReady={isReady} />
